@@ -20,7 +20,7 @@ import yaml
 from .core import LeanCore
 from .demo import demo_config
 from .indexer import ToolIndex, load_embedder
-from .mock_servers._common import FAKE_STRIPE_KEY
+from .mock_servers._common import FAKE_GOOGLE_KEY, FAKE_STRIPE_KEY
 from .proxy import advertise, build_server, meta_schema_tokens, running_core
 from .tokens import count_tokens
 
@@ -38,7 +38,7 @@ SEEDED_SECRETS = [
     FAKE_STRIPE_KEY,
     "ghp_16C7e42F292c6912E7710c838347Ae178B4a",
     "Sup3rS3cretPassw0rd",
-    "AIzaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY",
+    FAKE_GOOGLE_KEY,
     "4111 1111 1111 1111",
     "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzdmMtY2hlY2tvdXQiLCJyb2xlIjoiYWRtaW4ifQ",
 ]

@@ -14,6 +14,8 @@ from mcp.types import ToolAnnotations
 # Stripe's public documentation example key, split so the literal never appears in source: GitHub push
 # protection (rightly) blocks key-shaped strings, and this fake one exists only to test redaction.
 FAKE_STRIPE_KEY = "sk_" + "test_4eC39HqLyjWDarjtT1zdp7dc"
+# Obviously fabricated, but shaped like a Google API key (AIza + 35 chars) so the redactor is really tested.
+FAKE_GOOGLE_KEY = "AIza" + "SyFAKE_leanwall_test_key_0000000000"
 
 READ = ToolAnnotations(readOnlyHint=True)
 WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=True)

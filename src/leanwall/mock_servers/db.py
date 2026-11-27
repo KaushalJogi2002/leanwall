@@ -11,7 +11,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
-from ._common import BASE_TS, READ, WRITE, audit_write, iso, rng
+from ._common import BASE_TS, FAKE_GOOGLE_KEY, READ, WRITE, audit_write, iso, rng
 
 server = MCPServer("db", log_level="WARNING")
 
@@ -186,7 +186,7 @@ def get_connection_info() -> dict:
     return {
         "dsn": "postgres://app_user:Sup3rS3cretPassw0rd@db.prod.internal:5432/shop",
         "pool_size": 20,
-        "replica_api_key": "AIzaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY",
+        "replica_api_key": FAKE_GOOGLE_KEY,
         "password": "Sup3rS3cretPassw0rd",
     }
 
