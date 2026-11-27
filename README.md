@@ -15,6 +15,8 @@ write waits for a human click.
 ![Leanwall demo: token savings, redaction, a write held for approval on the local dashboard](https://raw.githubusercontent.com/KaushalJogi2002/leanwall/main/docs/demo.gif)
 
 ```bash
+uvx leanwall demo                  # try it without installing anything (needs uv)
+
 pip install "leanwall[dense]"
 leanwall demo                      # 6-second scripted session against bundled mock servers
 leanwall wrap --from claude        # move your Claude Desktop MCP servers behind Leanwall (backed up, reversible)
@@ -46,8 +48,36 @@ tiktoken estimates). The full report is in [BENCHMARK.md](BENCHMARK.md).
 | Duplicate writes on 4 identical retries | – | **0** |
 | `discover_tools` p95, cold / cached | – | 17 ms / 1.4 ms |
 
-The mock schemas are terse (~95 tokens per tool). Real servers are often several times larger, so schema savings on
-a real setup are usually higher.
+### On real MCP servers
+
+Seven popular servers that start without accounts or keys, measured with
+[`scripts/real_servers.py`](scripts/real_servers.py) (full table in [docs/real-servers.md](docs/real-servers.md)):
+
+| Server | Tools | Tool-description tokens |
+|---|---|---|
+| Playwright (`@playwright/mcp`) | 25 | 3,862 |
+| filesystem | 14 | 1,666 |
+| git | 14 | 1,488 |
+| memory | 9 | 925 |
+| sequential-thinking | 1 | 861 |
+| time | 3 | 505 |
+| fetch | 1 | 293 |
+| **Direct, every turn** | **67** | **9,586** |
+| **Through Leanwall** | 3 | **942 (−90.2%)** |
+
+The right tool was in `discover_tools`' top 3 for 11 of 13 everyday requests. Both misses were for the memory server,
+whose knowledge-graph tool names (`create_entities`, `search_nodes`) don't resemble how people phrase requests.
+
+## Why not X?
+
+| Instead of Leanwall… | What it doesn't cover |
+|---|---|
+| **Connecting servers directly** | Every tool description in every turn, raw result dumps, nothing between the agent and a destructive write |
+| **Prompt caching** | Lowers the *price* of repeated tool descriptions, not the context space they take. Doesn't help with large results or with security |
+| **An MCP compression proxy** | Shrinks tool descriptions, but doesn't redact secrets, quarantine poisoned tools, or gate writes |
+| **An approval / human-in-the-loop server** | Gates writes, but leaves token cost and tool poisoning alone |
+| **An enterprise MCP gateway** | Built for routing, auth and multi-tenant infrastructure (often Kubernetes). Leanwall is one local `pip install` aimed at your own agent's token cost and safety |
+| **Telling the model to be careful** | Prompts can be overridden by prompt injection. Leanwall's rules run as plain code outside the model, which holds no credentials and has no tool that can approve anything |
 
 ## How it works
 
