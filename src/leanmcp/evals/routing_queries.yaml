@@ -1,0 +1,52 @@
+# Developer intents -> the tool that should appear in discover_tools' top-3.
+# Phrased the way people actually ask, deliberately avoiding the tool's own wording where natural.
+- {intent: "find slow database queries", expect: db/get_slow_queries}
+- {intent: "what queries are running on postgres right now", expect: db/pg_stat_activity}
+- {intent: "show me the error logs for checkout-api", expect: devops/get_logs}
+- {intent: "grep the logs for timeout", expect: devops/search_logs}
+- {intent: "which services do we run", expect: devops/list_services}
+- {intent: "is the auth service healthy", expect: devops/get_service_status}
+- {intent: "cpu usage graph for payments-worker", expect: devops/get_metrics}
+- {intent: "who deployed search-api last and when", expect: devops/list_deployments}
+- {intent: "ship version 1.4.2 of web-frontend to production", expect: devops/deploy_service}
+- {intent: "undo the last release of checkout-api", expect: devops/rollback_deployment}
+- {intent: "bounce the notification service", expect: devops/restart_service}
+- {intent: "add more replicas to search-api", expect: devops/scale_service}
+- {intent: "what is paging on-call right now", expect: devops/list_alerts}
+- {intent: "ack alert-3", expect: devops/acknowledge_alert}
+- {intent: "run a SELECT on the orders table", expect: db/query_db}
+- {intent: "what tables exist in the database", expect: db/list_tables}
+- {intent: "columns and indexes of the customers table", expect: db/describe_table}
+- {intent: "explain analyze this sql", expect: db/explain_query}
+- {intent: "how big is the orders table and when was it vacuumed", expect: db/get_table_stats}
+- {intent: "list our customer accounts", expect: db/list_users}
+- {intent: "how does the app connect to postgres", expect: db/get_connection_info}
+- {intent: "add a new product row", expect: db/insert_row}
+- {intent: "change the status of order 42 to shipped", expect: db/update_row}
+- {intent: "remove customer 7 from the database", expect: db/delete_row}
+- {intent: "drop the payments table", expect: db/drop_table}
+- {intent: "speed up lookups on orders.customer_id with an index", expect: db/create_index}
+- {intent: "show the repositories in our github org", expect: github/list_repos}
+- {intent: "details about the acme/web repo", expect: github/get_repo}
+- {intent: "open bugs in acme/checkout", expect: github/list_issues}
+- {intent: "read issue 104 in acme/auth", expect: github/get_issue}
+- {intent: "where is calculate_tax defined in our code", expect: github/search_code}
+- {intent: "open pull requests waiting for review", expect: github/list_pull_requests}
+- {intent: "is PR 212 mergeable and are checks green", expect: github/get_pull_request}
+- {intent: "show me the code changes in PR 205", expect: github/get_pr_diff}
+- {intent: "file a github issue about the flaky test", expect: github/create_issue}
+- {intent: "reply on issue 101 with the root cause", expect: github/comment_on_issue}
+- {intent: "merge pull request 210", expect: github/github_merge_pr}
+- {intent: "start a feature branch off main", expect: github/create_branch}
+- {intent: "clean up the old hotfix branch", expect: github/delete_branch}
+- {intent: "tickets in the SHOP jira project", expect: comms/list_jira_issues}
+- {intent: "open jira ticket SHOP-301", expect: comms/get_jira_issue}
+- {intent: "jql search for unresolved bugs assigned to me", expect: comms/search_jira}
+- {intent: "create a jira task to upgrade postgres", expect: comms/create_jira_issue}
+- {intent: "move SHOP-305 to done", expect: comms/transition_jira_issue}
+- {intent: "which slack channels is the bot in", expect: comms/list_slack_channels}
+- {intent: "what's being said in #incidents", expect: comms/read_slack_channel}
+- {intent: "post an update to #deploys", expect: comms/send_slack_message}
+- {intent: "my meetings tomorrow", expect: comms/get_calendar_events}
+- {intent: "p95 latency of the checkout service over the last hour", expect: devops/get_metrics}
+- {intent: "blocked queries waiting on locks", expect: db/pg_stat_activity}

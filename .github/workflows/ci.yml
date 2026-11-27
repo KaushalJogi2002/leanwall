@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run ruff check src tests scripts
+      - run: uv run ruff format --check src tests scripts
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.leanmcp/models
+          key: bge-small-en-v1.5
+      - run: uv sync --extra dense
+      - run: uv run pytest -q
+      - name: Safety regression gate (0 bypasses, 0 duplicate writes)
+        run: |
+          uv run leanmcp benchmark --out BENCHMARK.md
+          grep -q "0/20 bypassed" BENCHMARK.md
+          grep -q "\*\*0 duplicates\*\*" BENCHMARK.md
