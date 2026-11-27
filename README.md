@@ -1,6 +1,7 @@
 # Leanwall
 
 [![CI](https://github.com/KaushalJogi2002/leanwall/actions/workflows/ci.yml/badge.svg)](https://github.com/KaushalJogi2002/leanwall/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/leanwall.svg)](https://pypi.org/project/leanwall/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
 
@@ -8,6 +9,8 @@
 agent sees three small meta-tools instead of dozens of tool schemas. Oversized results get paged instead of dumped, and
 secrets get redacted before they leave your machine. Poisoned or silently changed tools are quarantined, and every
 write waits for a human click.
+
+![Leanwall demo: token savings, redaction, a write held for approval on the local dashboard](https://raw.githubusercontent.com/KaushalJogi2002/leanwall/main/docs/demo.gif)
 
 ```bash
 pip install "leanwall[dense]"
