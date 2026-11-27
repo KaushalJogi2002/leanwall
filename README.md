@@ -1,5 +1,7 @@
 # Leanwall
 
+<!-- mcp-name: io.github.KaushalJogi2002/leanwall -->
+
 [![CI](https://github.com/KaushalJogi2002/leanwall/actions/workflows/ci.yml/badge.svg)](https://github.com/KaushalJogi2002/leanwall/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/leanwall.svg)](https://pypi.org/project/leanwall/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

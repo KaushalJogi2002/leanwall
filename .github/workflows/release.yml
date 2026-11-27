@@ -13,12 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - name: Tag must match the package version
+      - name: Tag must match pyproject.toml and server.json
         run: |
           version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
           if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
             echo "Release tag ${GITHUB_REF_NAME} does not match pyproject version v$version"; exit 1
           fi
+          for v in $(jq -r '.version, .packages[].version' server.json); do
+            [ "$v" = "$version" ] || { echo "server.json has version $v, expected $version"; exit 1; }
+          done
+          grep -q "mcp-name: $(jq -r .name server.json)" README.md || { echo "README lacks the mcp-name line"; exit 1; }
       - uses: actions/cache@v4
         with:
           path: ~/.leanwall/models
@@ -50,3 +54,45 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  # List the new version in the official MCP Registry (registry.modelcontextprotocol.io).
+  # Auth is GitHub OIDC for the io.github.KaushalJogi2002/* namespace; no token is stored.
+  registry:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher (sigstore signature from the registry's own release workflow)
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+      - name: Wait for the release to be visible on PyPI
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for i in $(seq 1 30); do
+            curl -fsS "https://pypi.org/pypi/leanwall/$version/json" >/dev/null && exit 0
+            sleep 10
+          done
+          echo "leanwall $version not visible on PyPI after 5 minutes"; exit 1
+      - run: ./mcp-publisher validate
+      - run: ./mcp-publisher login github-oidc
+      - name: Publish to the MCP Registry
+        run: |
+          # the registry reads the README from PyPI to verify ownership; retry briefly in case it lags
+          for i in 1 2 3 4 5; do ./mcp-publisher publish && exit 0; sleep 30; done
+          exit 1
