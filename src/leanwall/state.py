@@ -1,7 +1,7 @@
 """Durable cross-process state: approval requests and idempotency records.
 
 SQLite (stdlib, WAL mode) rather than in-memory, because the MCP server (spawned by Claude
-Desktop / Cursor over stdio), the dashboard and the `leanmcp approve` CLI are separate
+Desktop / Cursor over stdio), the dashboard and the `leanwall approve` CLI are separate
 processes that must agree on what has been approved and what has already executed.
 """
 

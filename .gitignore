@@ -7,8 +7,8 @@ build/
 .pytest_cache/
 .ruff_cache/
 .coverage
-# local LeanMCP workspaces (may contain server credentials)
-leanmcp.yaml
-leanmcp.lock
+# local Leanwall workspaces (may contain server credentials)
+leanwall.yaml
+leanwall.lock
 policies.yaml
-.leanmcp/
+.leanwall/

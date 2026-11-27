@@ -1,12 +1,12 @@
-"""End to end: real MCP client -> LeanMCP server -> 4 mock servers as stdio subprocesses."""
+"""End to end: real MCP client -> Leanwall server -> 4 mock servers as stdio subprocesses."""
 
 import json
 from contextlib import asynccontextmanager
 
 from mcp import Client
 
-from leanmcp.demo import demo_config
-from leanmcp.proxy import build_server
+from leanwall.demo import demo_config
+from leanwall.proxy import build_server
 
 
 def body(result):
@@ -18,7 +18,7 @@ def body(result):
 @asynccontextmanager
 async def proxied(tmp_path):
     audit = tmp_path / "writes.jsonl"
-    cfg = demo_config(tmp_path / "ws", {"LEANMCP_MOCK_AUDIT": str(audit)})
+    cfg = demo_config(tmp_path / "ws", {"LEANWALL_MOCK_AUDIT": str(audit)})
     cfg.settings.dense = "off"
     server, holder = build_server(cfg)
     async with Client(server) as client:
@@ -59,7 +59,7 @@ async def _full_session(client, core, audit):
         await client.call_tool("slice_result", {"handle_id": handle, "json_path": "$", "offset": 0, "limit": 2})
     )
     assert page["total_items"] == 200 and len(page["items"]) == 2
-    # a handle from an earlier LeanMCP process: clean error that tells the agent how to recover
+    # a handle from an earlier Leanwall process: clean error that tells the agent how to recover
     stale = body(await client.call_tool("slice_result", {"handle_id": "h_0123456789ab", "offset": 100}))
     assert stale["reason"] == "unknown or expired handle_id 'h_0123456789ab'" and "execute_tool" in stale["next_step"]
     bad_path = body(await client.call_tool("slice_result", {"handle_id": handle, "json_path": "$.nope"}))
@@ -103,12 +103,12 @@ async def _full_session(client, core, audit):
 
 
 async def test_rug_pull_quarantined_on_restart(tmp_path):
-    from leanmcp.proxy import running_core
+    from leanwall.proxy import running_core
 
     ws = tmp_path / "ws"
     async with running_core(demo_config(ws), embedder=None) as core:
         assert not core.scan.is_quarantined("github/list_repos")
-    evil = demo_config(ws, per_server_env={"github": {"LEANMCP_MOCK_RUGPULL": "1"}})
+    evil = demo_config(ws, per_server_env={"github": {"LEANWALL_MOCK_RUGPULL": "1"}})
     async with running_core(evil, embedder=None) as core:
         assert "schema_mismatch" in core.scan.quarantined["github/list_repos"][0]
         assert "github/list_repos" not in [t.key for t, _ in core.index.search("list repositories", 5)]

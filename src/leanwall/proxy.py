@@ -1,4 +1,4 @@
-"""The LeanMCP MCP server: three meta-tools in front of every downstream server."""
+"""The Leanwall MCP server: three meta-tools in front of every downstream server."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def _stem(word: str) -> str:
 def capability_summary(tools: list[ToolSpec]) -> str:
     """One line per server naming what its tools are about, e.g. `devops (service, logs, deployment)`.
 
-    LeanMCP hides the real tool schemas, so without this the client sees only three generic meta-tools.
+    Leanwall hides the real tool schemas, so without this the client sees only three generic meta-tools.
     Clients that pick tools by relevance (Claude Desktop's tool search) then never select them for
     "check the logs" or "drop that table". Built from tool names (verbs removed), so it costs ~100 tokens.
     """
@@ -112,7 +112,7 @@ def build_server(config: Config) -> tuple[MCPServer, dict[str, LeanCore]]:
             for sid, err in core.upstream_errors.items():
                 log.warning("server %s unavailable: %s", sid, err)
             log.warning(
-                "LeanMCP ready: %d tools (%d quarantined), index=%s, schema tokens/turn ~%d -> ~%d",
+                "Leanwall ready: %d tools (%d quarantined), index=%s, schema tokens/turn ~%d -> ~%d",
                 len(core.scan.allowed),
                 len(core.scan.quarantined),
                 core.index.mode,
@@ -122,7 +122,7 @@ def build_server(config: Config) -> tuple[MCPServer, dict[str, LeanCore]]:
             holder["core"] = core
             yield {}
 
-    server = MCPServer("leanmcp", instructions=INSTRUCTIONS, lifespan=lifespan, log_level="WARNING")
+    server = MCPServer("leanwall", instructions=INSTRUCTIONS, lifespan=lifespan, log_level="WARNING")
 
     @server.tool(structured_output=False, description=DISCOVER_DESCRIPTION)
     async def discover_tools(intent: str, top_k: int = 3, server_filter: str | None = None) -> str:

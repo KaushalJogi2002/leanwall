@@ -9,7 +9,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from .cache import Cache
-from .config import Config, leanmcp_home
+from .config import Config, leanwall_home
 from .indexer import Embedder, ToolIndex, prune_schema
 from .models import AccessTier, ToolSpec
 from .policy_gate import Policies, PolicyGate, load_or_create_secret
@@ -31,14 +31,14 @@ class LeanCore:
         self.all_tools = tools
         self._call = call
         s = config.settings
-        home = leanmcp_home()
+        home = leanwall_home()
 
         self.lock_created = False
         lock = Lockfile.load(config.lock_path)
-        if lock is None:  # trust on first use; `leanmcp lock` is the reviewed path
+        if lock is None:  # trust on first use; `leanwall lock` is the reviewed path
             lock, _ = pin(tools, config.lock_path, config.scanner.allow)
             self.lock_created = True
-            log.warning("no leanmcp.lock found: pinned %d tools (trust on first use)", len(lock.tools))
+            log.warning("no leanwall.lock found: pinned %d tools (trust on first use)", len(lock.tools))
         self.scan: ScanResult = scan(tools, lock, config.scanner.allow)
         for key, reasons in self.scan.quarantined.items():
             log.warning("QUARANTINED %s: %s", key, "; ".join(reasons))
@@ -81,7 +81,7 @@ class LeanCore:
         return {
             "tool": key,
             "blocked_because": categories,
-            "note": "Blocked by the LeanMCP security scan. Tell the user; they can inspect it with `leanmcp scan`.",
+            "note": "Blocked by the Leanwall security scan. Tell the user; they can inspect it with `leanwall scan`.",
         }
 
     def _named_quarantined(self, intent: str) -> list[dict[str, Any]]:
@@ -181,7 +181,7 @@ class LeanCore:
                     "request_id": rid,
                     "reason": f"{key} is write_restricted",
                     "approve_at": self.approval_url(rid),
-                    "approve_cli": f"leanmcp approve {rid}",
+                    "approve_cli": f"leanwall approve {rid}",
                     "next_step": (
                         "Tell the user this write needs their approval (link or CLI command above). After they "
                         "approve, call execute_tool again with exactly the same arguments (no approval_token "
@@ -232,7 +232,7 @@ class LeanCore:
                 "status": "ERROR",
                 "reason": f"unknown or expired handle_id {handle_id!r}",
                 "next_step": (
-                    "Stored results are kept for 1 hour and do not survive a LeanMCP restart. Call execute_tool "
+                    "Stored results are kept for 1 hour and do not survive a Leanwall restart. Call execute_tool "
                     "again with the original arguments to get a fresh handle_id (the data may have changed)."
                 ),
             }

@@ -26,7 +26,7 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from starlette.routing import Route
 
-from .config import leanmcp_home
+from .config import leanwall_home
 from .policy_gate import Policies, PolicyGate, load_or_create_secret
 from .state import Approval, StateDB
 from .telemetry import Telemetry
@@ -69,7 +69,7 @@ def _e(value: Any) -> str:
 
 class Dashboard:
     def __init__(self, port: int = 8787, approval_ttl_s: int = 900):
-        home = leanmcp_home()
+        home = leanwall_home()
         self.port = port
         self.state = StateDB(home / "state.db")
         self.gate = PolicyGate(Policies({}), self.state, load_or_create_secret(home / "secret"), approval_ttl_s)
@@ -123,7 +123,7 @@ class Dashboard:
             ("Proxied calls", f"{s['calls']:,}"),
         ]
         body = (
-            "<h1>LeanMCP</h1><p class=muted>Local MCP firewall · refreshes every 5s · token counts are estimates</p>"
+            "<h1>Leanwall</h1><p class=muted>Local MCP firewall · refreshes every 5s · token counts are estimates</p>"
             "<div class=grid>"
             + "".join(
                 f"<div class=card><div class=muted>{_e(k)}</div><div class=big>{_e(v)}</div></div>" for k, v in cards
@@ -134,7 +134,7 @@ class Dashboard:
             f"<h2>Gate decisions</h2><pre class=card>{_e(json.dumps(s['gate_decisions'], indent=2))}</pre>"
             f"<h2>Redactions by type</h2><pre class=card>{_e(json.dumps(s['redactions'], indent=2))}</pre>"
         )
-        return _page("LeanMCP", body, refresh=True)
+        return _page("Leanwall", body, refresh=True)
 
     async def approval_page(self, request: Request) -> Response:
         a = self.state.get_approval(request.path_params["rid"])
@@ -207,10 +207,10 @@ def run_dashboard(port: int = 8787, approval_ttl_s: int = 900) -> None:
 def start_in_background(port: int = 8787, approval_ttl_s: int = 900) -> bool:
     """Start the dashboard in a daemon thread unless something already serves that port.
 
-    When several `leanmcp serve` processes run (e.g. Claude Desktop and Cursor), the first one hosts
+    When several `leanwall serve` processes run (e.g. Claude Desktop and Cursor), the first one hosts
     the dashboard; all of them share approvals through the SQLite state file.
     """
     if not port_free(port):
         return False
-    threading.Thread(target=run_dashboard, args=(port, approval_ttl_s), daemon=True, name="leanmcp-dashboard").start()
+    threading.Thread(target=run_dashboard, args=(port, approval_ttl_s), daemon=True, name="leanwall-dashboard").start()
     return True

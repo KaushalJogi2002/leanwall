@@ -34,7 +34,7 @@ def iso(ts: float) -> str:
 def audit_write(server: str, tool: str, args: dict[str, Any]) -> dict[str, Any]:
     """Every mock mutation is appended here, so tests can count real executions."""
     record = {"server": server, "tool": tool, "args": args, "ts": time.time()}
-    if path := os.environ.get("LEANMCP_MOCK_AUDIT"):
+    if path := os.environ.get("LEANWALL_MOCK_AUDIT"):
         with open(path, "a", encoding="utf-8") as f:
             f.write(json.dumps(record) + "\n")
     digest = hashlib.sha256(json.dumps([tool, args], sort_keys=True).encode()).hexdigest()[:10]

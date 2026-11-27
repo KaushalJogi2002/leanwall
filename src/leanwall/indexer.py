@@ -6,7 +6,7 @@ other's blind spot, and Reciprocal Rank Fusion combines them without score calib
 
     RRF(d) = sum over rankers of 1 / (k + rank(d)),  k = 60
 
-Dense search is optional (`pip install leanmcp[dense]`); without it, BM25 runs alone.
+Dense search is optional (`pip install leanwall[dense]`); without it, BM25 runs alone.
 """
 
 from __future__ import annotations
@@ -86,8 +86,8 @@ class FastEmbedder:
 
         self._np = np
         # fastembed's default cache lives in the OS temp dir, which gets cleaned. Models are shared across
-        # LeanMCP homes (unlike approvals/telemetry), so they don't follow LEANMCP_HOME.
-        self._dir = Path(os.environ.get("LEANMCP_MODEL_DIR") or Path.home() / ".leanmcp" / "models")
+        # Leanwall homes (unlike approvals/telemetry), so they don't follow LEANWALL_HOME.
+        self._dir = Path(os.environ.get("LEANWALL_MODEL_DIR") or Path.home() / ".leanwall" / "models")
         self._dir.mkdir(parents=True, exist_ok=True)
         self._model = TextEmbedding(self.MODEL, cache_dir=str(self._dir))
 

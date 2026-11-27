@@ -2,9 +2,9 @@ import time
 
 import pytest
 
-from leanmcp.models import AccessTier, ToolSpec
-from leanmcp.policy_gate import Policies, PolicyGate, classify
-from leanmcp.state import StateDB
+from leanwall.models import AccessTier, ToolSpec
+from leanwall.policy_gate import Policies, PolicyGate, classify
+from leanwall.state import StateDB
 
 SCHEMA = {"type": "object", "properties": {"table": {"type": "string"}}, "required": ["table"]}
 READ_T = ToolSpec("db", "list_tables", "List tables.", SCHEMA)

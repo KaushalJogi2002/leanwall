@@ -1,4 +1,4 @@
-"""Connections to downstream MCP servers (LeanMCP acting as an MCP client)."""
+"""Connections to downstream MCP servers (Leanwall acting as an MCP client)."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def result_to_value(result: Any) -> Any:
             res = block.resource
             parts.append(jsonify_text(res.text) if hasattr(res, "text") else {"resource": str(res.uri)})
         else:
-            parts.append({"type": kind, "note": "non-text content omitted by LeanMCP"})
+            parts.append({"type": kind, "note": "non-text content omitted by Leanwall"})
     return parts[0] if len(parts) == 1 else parts
 
 

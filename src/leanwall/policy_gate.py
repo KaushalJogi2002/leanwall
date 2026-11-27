@@ -1,7 +1,7 @@
 """Deterministic write policy gate with human approvals and idempotency.
 
 The LLM never holds anything that can approve a write. Approvals are created here, decided
-by a human out-of-band (dashboard or `leanmcp approve`), bound by HMAC to the exact tool and
+by a human out-of-band (dashboard or `leanwall approve`), bound by HMAC to the exact tool and
 arguments, expire, and can be spent exactly once.
 """
 
@@ -104,8 +104,8 @@ class Policies:
     def generate(tools: Iterable[ToolSpec], path: Path, existing: Policies | None = None) -> Policies:
         """Write policies.yaml. Entries already in `existing` are kept (human edits win)."""
         lines = [
-            "# LeanMCP write policy. Tiers: read_only | write_restricted | blocked",
-            "# write_restricted tools need a human approval (dashboard or `leanmcp approve`).",
+            "# Leanwall write policy. Tiers: read_only | write_restricted | blocked",
+            "# write_restricted tools need a human approval (dashboard or `leanwall approve`).",
             "# Tools not listed here get `default`.",
             "default: blocked",
             "tools:",

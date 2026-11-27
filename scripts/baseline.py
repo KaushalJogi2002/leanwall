@@ -7,13 +7,13 @@ from pathlib import Path
 
 import anyio
 
-from leanmcp.demo import demo_config
-from leanmcp.tokens import count_tokens
-from leanmcp.upstream import Upstream, result_text_for_llm
+from leanwall.demo import demo_config
+from leanwall.tokens import count_tokens
+from leanwall.upstream import Upstream, result_text_for_llm
 
 
 async def main() -> None:
-    cfg = demo_config(Path(tempfile.mkdtemp(prefix="leanmcp-baseline-")))
+    cfg = demo_config(Path(tempfile.mkdtemp(prefix="leanwall-baseline-")))
     async with Upstream(cfg.servers) as up:
         tools = await up.list_tools()
         per_server: dict[str, int] = {}

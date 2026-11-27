@@ -1,7 +1,7 @@
 import pytest
 from starlette.testclient import TestClient
 
-from leanmcp.dashboard import Dashboard
+from leanwall.dashboard import Dashboard
 
 PORT = 8787
 ORIGIN = {"origin": f"http://127.0.0.1:{PORT}"}

@@ -1,6 +1,6 @@
 import pytest
 
-from leanmcp.indexer import ToolIndex, load_embedder, prune_schema, rrf, tokenize
+from leanwall.indexer import ToolIndex, load_embedder, prune_schema, rrf, tokenize
 
 
 def test_rrf_math():

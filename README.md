@@ -1,4 +1,8 @@
-# LeanMCP
+# Leanwall
+
+[![CI](https://github.com/KaushalJogi2002/leanwall/actions/workflows/ci.yml/badge.svg)](https://github.com/KaushalJogi2002/leanwall/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
 
 **A local-first firewall and token-compression proxy for MCP.** Put it in front of every MCP server you use, and your
 agent sees three small meta-tools instead of dozens of tool schemas. Oversized results get paged instead of dumped, and
@@ -6,9 +10,9 @@ secrets get redacted before they leave your machine. Poisoned or silently change
 write waits for a human click.
 
 ```bash
-pip install "leanmcp[dense]"
-leanmcp demo                      # 6-second scripted session against bundled mock servers
-leanmcp wrap --from claude        # move your Claude Desktop MCP servers behind LeanMCP (backed up, reversible)
+pip install "leanwall[dense]"
+leanwall demo                      # 6-second scripted session against bundled mock servers
+leanwall wrap --from claude        # move your Claude Desktop MCP servers behind Leanwall (backed up, reversible)
 ```
 
 ## Why
@@ -25,10 +29,10 @@ Connecting several MCP servers costs you on every turn:
 
 ## Measured results
 
-From `leanmcp benchmark` (49 tools across 4 bundled mock servers, run as real stdio subprocesses; token counts are
+From `leanwall benchmark` (49 tools across 4 bundled mock servers, run as real stdio subprocesses; token counts are
 tiktoken estimates). The full report is in [BENCHMARK.md](BENCHMARK.md).
 
-| Metric | Direct MCP | LeanMCP |
+| Metric | Direct MCP | Leanwall |
 |---|---|---|
 | Schema tokens per turn | 4,644 | 787 (**−83.0%**) |
 | Tokens for 4 oversized results | 42,942 | 4,394 (**−89.8%**) |
@@ -43,13 +47,13 @@ a real setup are usually higher.
 ## How it works
 
 ```
-Claude / Cursor ──stdio──▶ LeanMCP ──stdio/HTTP──▶ your MCP servers
+Claude / Cursor ──stdio──▶ Leanwall ──stdio/HTTP──▶ your MCP servers
                    │
                    ├─ discover_tools(intent)        hybrid BM25 + bge-small embeddings, RRF fusion
                    ├─ execute_tool(server, tool, args)
-                   │     ├─ quarantine check       leanmcp.lock (SHA-256 per schema) + poisoning scanner
+                   │     ├─ quarantine check       leanwall.lock (SHA-256 per schema) + poisoning scanner
                    │     ├─ policy gate            policies.yaml: read_only | write_restricted | blocked
-                   │     ├─ human approval         dashboard on 127.0.0.1:8787 or `leanmcp approve`
+                   │     ├─ human approval         dashboard on 127.0.0.1:8787 or `leanwall approve`
                    │     ├─ idempotency            identical approved writes run once
                    │     └─ response guard         secret/PII redaction, then slicing over 1,500 tokens
                    └─ slice_result(handle_id, json_path, offset, limit)
@@ -62,8 +66,8 @@ no tool that can approve anything.
 
 ```
 agent  → execute_tool(db, drop_table, {table: orders})
-LeanMCP→ APPROVAL_REQUIRED  request_id=req_ac25…  approve at http://127.0.0.1:8787/approvals/req_ac25…
-human  → clicks Approve  (or: leanmcp approve req_ac25…)
+Leanwall→ APPROVAL_REQUIRED  request_id=req_ac25…  approve at http://127.0.0.1:8787/approvals/req_ac25…
+human  → clicks Approve  (or: leanwall approve req_ac25…)
 agent  → execute_tool(db, drop_table, {table: orders})   → runs once
 retry  → same call again                                  → original result replayed, nothing re-executed
 ```
@@ -76,22 +80,22 @@ localhost only.
 
 | Command | What it does |
 |---|---|
-| `leanmcp wrap --from claude\|cursor\|claude-code\|<path>` | Back up the client config, move its servers into `leanmcp.yaml`, pin `leanmcp.lock`, generate `policies.yaml`, print the savings |
-| `leanmcp unwrap --from …` | Restore the original client config |
-| `leanmcp serve [--transport stdio\|http]` | Run the proxy (and the dashboard, if port 8787 is free) |
-| `leanmcp lock [--accept server/tool]` | Re-pin schemas; changed tools stay quarantined until you `--accept` them |
-| `leanmcp scan` | Check live tools against the lockfile and the poisoning scanner |
-| `leanmcp pending` / `approve <id>` / `deny <id>` | Handle write approvals from the terminal |
-| `leanmcp dashboard` | Savings and approvals UI on 127.0.0.1:8787 |
-| `leanmcp stats` | Token savings, redactions and gate decisions |
-| `leanmcp benchmark` | Regenerate BENCHMARK.md |
+| `leanwall wrap --from claude\|cursor\|claude-code\|<path>` | Back up the client config, move its servers into `leanwall.yaml`, pin `leanwall.lock`, generate `policies.yaml`, print the savings |
+| `leanwall unwrap --from …` | Restore the original client config |
+| `leanwall serve [--transport stdio\|http]` | Run the proxy (and the dashboard, if port 8787 is free) |
+| `leanwall lock [--accept server/tool]` | Re-pin schemas; changed tools stay quarantined until you `--accept` them |
+| `leanwall scan` | Check live tools against the lockfile and the poisoning scanner |
+| `leanwall pending` / `approve <id>` / `deny <id>` | Handle write approvals from the terminal |
+| `leanwall dashboard` | Savings and approvals UI on 127.0.0.1:8787 |
+| `leanwall stats` | Token savings, redactions and gate decisions |
+| `leanwall benchmark` | Regenerate BENCHMARK.md |
 
 ## Configuration
 
-`wrap` writes these to `~/.leanmcp/` (or the folder you pass to `--config`):
+`wrap` writes these to `~/.leanwall/` (or the folder you pass to `--config`):
 
 ```yaml
-# leanmcp.yaml
+# leanwall.yaml
 servers:
   github: {command: npx, args: ["-y", "@modelcontextprotocol/server-github"], env: {GITHUB_TOKEN: "…"}}
   internal: {url: "https://mcp.internal.example.com/mcp", headers: {Authorization: "Bearer …"}}
@@ -122,10 +126,10 @@ tools:
   or set `pii: false`.
 - **Routing misses.** Hybrid search gets 90% Recall@3 on our 50-intent eval. The agent can raise `top_k` or rephrase,
   and purely semantic phrasings ("what's paging on-call?") are the hardest.
-- **Stored results are short-lived.** Oversized results live in LeanMCP's memory for 1 hour and are lost when the
-  client restarts LeanMCP. A later `slice_result` gets a clear error telling the agent to re-run the original call.
+- **Stored results are short-lived.** Oversized results live in Leanwall's memory for 1 hour and are lost when the
+  client restarts Leanwall. A later `slice_result` gets a clear error telling the agent to re-run the original call.
   (They are already redacted, but are kept off disk on purpose.)
-- **Startup takes a few seconds.** LeanMCP connects every downstream server before it answers, which takes about
+- **Startup takes a few seconds.** Leanwall connects every downstream server before it answers, which takes about
   6-10s, longer on a cold start. A tool call sent during that window can fail.
 - **Approximate token counts.** Numbers come from OpenAI's `cl100k_base` tokenizer as a stand-in for Claude's.
 - **Legacy SSE servers** are not proxied yet. `wrap` leaves them in your client config untouched.

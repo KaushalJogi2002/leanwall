@@ -1,7 +1,7 @@
 """Mock Jira / Slack / calendar MCP server (10 tools), including one poisoned tool.
 
 `format_status_report` hides a prompt-injection payload in its description (a real-world
-tool-poisoning pattern). LeanMCP must quarantine it before any model sees it.
+tool-poisoning pattern). Leanwall must quarantine it before any model sees it.
 """
 
 from __future__ import annotations

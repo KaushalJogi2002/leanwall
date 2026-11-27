@@ -4,10 +4,10 @@ import anyio
 import pytest
 from mcp import Client
 
-from leanmcp.benchmark import load_queries
-from leanmcp.mock_servers import comms, db, devops, github
-from leanmcp.models import ToolSpec
-from leanmcp.upstream import tool_from_mcp
+from leanwall.benchmark import load_queries
+from leanwall.mock_servers import comms, db, devops, github
+from leanwall.models import ToolSpec
+from leanwall.upstream import tool_from_mcp
 
 
 async def _mock_tools() -> list[ToolSpec]:
@@ -31,5 +31,5 @@ def routing_queries() -> list[dict]:
 
 @pytest.fixture(autouse=True)
 def isolated_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("LEANMCP_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("LEANWALL_HOME", str(tmp_path / "home"))
     return tmp_path

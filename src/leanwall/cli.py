@@ -1,4 +1,4 @@
-"""leanmcp command-line interface."""
+"""leanwall command-line interface."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from rich.console import Console
 from rich.table import Table
 
 from . import __version__
-from .config import Config, leanmcp_home, load_config
+from .config import Config, leanwall_home, load_config
 
 app = typer.Typer(
     add_completion=False, no_args_is_help=True, help="Local-first MCP firewall and token-compression proxy."
@@ -23,12 +23,14 @@ app = typer.Typer(
 console = Console()
 err = Console(stderr=True)
 
-ConfigOpt = typer.Option(None, "--config", "-c", help="Path to leanmcp.yaml (default: ./leanmcp.yaml or ~/.leanmcp/).")
+ConfigOpt = typer.Option(
+    None, "--config", "-c", help="Path to leanwall.yaml (default: ./leanwall.yaml or ~/.leanwall/)."
+)
 
 
 def _setup_logging(level: int = logging.WARNING) -> None:
     # stderr only: in stdio mode, stdout belongs to the MCP protocol
-    logging.basicConfig(level=level, stream=sys.stderr, format="leanmcp %(levelname)s %(message)s")
+    logging.basicConfig(level=level, stream=sys.stderr, format="leanwall %(levelname)s %(message)s")
 
 
 def _load(config: Path | None) -> Config:
@@ -41,7 +43,7 @@ def _load(config: Path | None) -> Config:
 
 @app.command()
 def version() -> None:
-    """Print the LeanMCP version."""
+    """Print the Leanwall version."""
     console.print(__version__)
 
 
@@ -52,7 +54,7 @@ def serve(
     port: int | None = typer.Option(None, help="HTTP port (default: settings.http_port, 8788)."),
     dashboard: bool = typer.Option(True, help="Also host the approval dashboard if its port is free."),
 ) -> None:
-    """Run the LeanMCP MCP server in front of every configured downstream server."""
+    """Run the Leanwall MCP server in front of every configured downstream server."""
     _setup_logging()
     from .proxy import build_server
 
@@ -65,7 +67,7 @@ def serve(
 
         s = cfg.settings
         if start_in_background(s.dashboard_port, s.approval_ttl_s):
-            logging.getLogger("leanmcp").warning("dashboard: http://127.0.0.1:%d", s.dashboard_port)
+            logging.getLogger("leanwall").warning("dashboard: http://127.0.0.1:%d", s.dashboard_port)
     server, _ = build_server(cfg)
     if transport == "stdio":
         server.run("stdio")
@@ -78,7 +80,7 @@ def dashboard_cmd(port: int = typer.Option(8787, help="Port to listen on (127.0.
     """Run the local token-savings and write-approval dashboard."""
     from .dashboard import run_dashboard
 
-    console.print(f"LeanMCP dashboard: http://127.0.0.1:{port}")
+    console.print(f"Leanwall dashboard: http://127.0.0.1:{port}")
     run_dashboard(port)
 
 
@@ -103,7 +105,7 @@ def _print_scan(result: Any, title: str) -> None:
 
 @app.command()
 def scan(config: Path | None = ConfigOpt) -> None:
-    """Check live downstream tools against leanmcp.lock and the poisoning scanner (read-only)."""
+    """Check live downstream tools against leanwall.lock and the poisoning scanner (read-only)."""
     _setup_logging()
     from .scanner import Lockfile
     from .scanner import scan as run_scan
@@ -112,7 +114,7 @@ def scan(config: Path | None = ConfigOpt) -> None:
     tools, errors = anyio.run(_list_tools, cfg)
     lock = Lockfile.load(cfg.lock_path)
     if lock is None:
-        console.print("[yellow]No leanmcp.lock yet; showing the poisoning scan only. Run `leanmcp lock`.[/yellow]")
+        console.print("[yellow]No leanwall.lock yet; showing the poisoning scan only. Run `leanwall lock`.[/yellow]")
     result = run_scan(tools, lock, cfg.scanner.allow)
     _print_scan(result, f"{len(result.allowed)} ok, {len(result.quarantined)} quarantined")
     for sid, e in errors.items():
@@ -126,7 +128,7 @@ def lock(
     config: Path | None = ConfigOpt,
     accept: list[str] = typer.Option([], "--accept", help="Re-pin a changed tool (server/tool) after reviewing it."),
 ) -> None:
-    """Pin the SHA-256 of every clean tool schema into leanmcp.lock; write policies.yaml if missing."""
+    """Pin the SHA-256 of every clean tool schema into leanwall.lock; write policies.yaml if missing."""
     _setup_logging()
     _do_lock(_load(config), accept)
 
@@ -144,12 +146,12 @@ def _do_lock(cfg: Config, accept: list[str]) -> list:
             old.tools.pop(key, None)
     new, result = pin(tools, cfg.lock_path, cfg.scanner.allow, keep=old)
     changed = [t.key for t in result.allowed if new.tools.get(t.key) != schema_hash(t)]
-    _print_scan(result, f"leanmcp.lock: {len(new.tools)} pinned, {len(result.quarantined)} refused")
+    _print_scan(result, f"leanwall.lock: {len(new.tools)} pinned, {len(result.quarantined)} refused")
     if changed:
         console.print(
             f"[yellow]{len(changed)} pinned tool(s) changed since they were locked and stay quarantined:[/yellow] "
             + ", ".join(changed)
-            + "\nReview them, then: leanmcp lock "
+            + "\nReview them, then: leanwall lock "
             + " ".join(f"--accept {k}" for k in changed)
         )
     policies_new = not cfg.policies_path.exists()
@@ -163,10 +165,10 @@ def _do_lock(cfg: Config, accept: list[str]) -> list:
 @app.command()
 def wrap(
     client: str = typer.Option(..., "--from", help="claude | cursor | claude-code | path to an mcpServers JSON file"),
-    config: Path | None = typer.Option(None, "--config", "-c", help="Where to write leanmcp.yaml."),
+    config: Path | None = typer.Option(None, "--config", "-c", help="Where to write leanwall.yaml."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Show the plan without changing anything."),
 ) -> None:
-    """Move a client's MCP servers behind LeanMCP (backs up the original config)."""
+    """Move a client's MCP servers behind Leanwall (backs up the original config)."""
     _setup_logging()
     from .proxy import advertise, build_server, meta_schema_tokens
     from .tokens import count_tokens
@@ -184,7 +186,7 @@ def wrap(
     table.add_column("server")
     table.add_column("action")
     for sid, sc in plan["converted"].items():
-        table.add_row(sid, f"[green]move behind LeanMCP[/green] ({'stdio' if sc.command else 'http'})")
+        table.add_row(sid, f"[green]move behind Leanwall[/green] ({'stdio' if sc.command else 'http'})")
     for name, why in plan["skipped"].items():
         table.add_row(name, f"[yellow]left as is[/yellow]: {why}")
     console.print(table)
@@ -207,12 +209,12 @@ def wrap(
             f"\n[bold]Schema tokens per turn: ~{before:,} → ~{after:,} "
             f"([green]-{100 * (1 - after / before):.0f}%[/green])[/bold] across {len(tools)} tools (estimate)"
         )
-    console.print(f"Restart your client to load LeanMCP. Undo any time with: leanmcp unwrap --from {client}")
+    console.print(f"Restart your client to load Leanwall. Undo any time with: leanwall unwrap --from {client}")
 
 
 @app.command()
 def unwrap(client: str = typer.Option(..., "--from", help="claude | cursor | claude-code | path")) -> None:
-    """Restore the client config that `leanmcp wrap` backed up."""
+    """Restore the client config that `leanwall wrap` backed up."""
     from .wrap import client_config_path
     from .wrap import unwrap as do_unwrap
 
@@ -229,7 +231,7 @@ def _gate():
     from .policy_gate import Policies, PolicyGate, load_or_create_secret
     from .state import StateDB
 
-    home = leanmcp_home()
+    home = leanwall_home()
     return PolicyGate(Policies({}), StateDB(home / "state.db"), load_or_create_secret(home / "secret"))
 
 
@@ -282,14 +284,14 @@ def stats(hours: float = typer.Option(24 * 30, help="Look-back window in hours."
     """Show estimated token savings, redactions and gate decisions."""
     from .telemetry import Telemetry
 
-    s = Telemetry(leanmcp_home() / "telemetry.jsonl").summary(time.time() - hours * 3600)
+    s = Telemetry(leanwall_home() / "telemetry.jsonl").summary(time.time() - hours * 3600)
     console.print_json(data=s)
 
 
 @app.command()
 def benchmark(
     out: Path = typer.Option(Path("BENCHMARK.md"), "--out", "-o", help="Where to write the Markdown report."),
-    dense: bool = typer.Option(True, help="Include dense and hybrid retrieval (needs leanmcp[dense])."),
+    dense: bool = typer.Option(True, help="Include dense and hybrid retrieval (needs leanwall[dense])."),
 ) -> None:
     """Measure token savings, routing recall, security bypasses and latency on the mock servers."""
     _setup_logging(logging.ERROR)
@@ -299,7 +301,7 @@ def benchmark(
         try:
             import fastembed  # noqa: F401
         except ImportError:
-            err.print("[yellow]fastembed not installed; running BM25 only (pip install 'leanmcp[dense]')[/yellow]")
+            err.print("[yellow]fastembed not installed; running BM25 only (pip install 'leanwall[dense]')[/yellow]")
             dense = False
     report = anyio.run(run_benchmark, dense, out)
     console.print(report)
@@ -307,7 +309,9 @@ def benchmark(
 
 
 @app.command()
-def demo(dense: bool = typer.Option(False, help="Also load the dense embedding model (needs leanmcp[dense]).")) -> None:
+def demo(
+    dense: bool = typer.Option(False, help="Also load the dense embedding model (needs leanwall[dense])."),
+) -> None:
     """Run a scripted agent session against the bundled mock servers."""
     _setup_logging(logging.ERROR)
     from .demo import run_demo

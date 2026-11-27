@@ -1,4 +1,4 @@
-"""Demo workspace built from the bundled mock servers, and the scripted `leanmcp demo` session."""
+"""Demo workspace built from the bundled mock servers, and the scripted `leanwall demo` session."""
 
 from __future__ import annotations
 
@@ -17,12 +17,12 @@ from .mock_servers import MOCK_SERVERS
 def demo_config(
     directory: Path, env: dict[str, str] | None = None, per_server_env: dict[str, dict] | None = None
 ) -> Config:
-    """Write a leanmcp.yaml pointing at the four mock servers and return it."""
+    """Write a leanwall.yaml pointing at the four mock servers and return it."""
     directory.mkdir(parents=True, exist_ok=True)
     servers = {
         name: ServerConfig(
             command=sys.executable,
-            args=["-m", f"leanmcp.mock_servers.{name}"],
+            args=["-m", f"leanwall.mock_servers.{name}"],
             env={**(env or {}), **((per_server_env or {}).get(name, {}))},
         )
         for name in MOCK_SERVERS
@@ -46,11 +46,11 @@ async def run_demo(dense: bool = False) -> None:
 
     con = Console()
     t_start = time.perf_counter()
-    root = Path(os.environ.get("LEANMCP_HOME") or Path.home() / ".leanmcp") / "demo"
+    root = Path(os.environ.get("LEANWALL_HOME") or Path.home() / ".leanwall") / "demo"
     shutil.rmtree(root, ignore_errors=True)
-    os.environ["LEANMCP_HOME"] = str(root / "home")  # isolated approvals/idempotency/telemetry
+    os.environ["LEANWALL_HOME"] = str(root / "home")  # isolated approvals/idempotency/telemetry
     audit = root / "mock_writes.jsonl"
-    env = {"LEANMCP_MOCK_AUDIT": str(audit)}
+    env = {"LEANWALL_MOCK_AUDIT": str(audit)}
     cfg = demo_config(root, env)
     cfg.settings.dense = "auto" if dense else "off"
 
@@ -67,10 +67,10 @@ async def run_demo(dense: bool = False) -> None:
         meta_tokens = count_tokens([t.model_dump(by_alias=True, exclude_none=True) for t in meta.tools])
         n_direct = len(core.all_tools)
 
-        step("Connected 4 downstream MCP servers through LeanMCP")
+        step("Connected 4 downstream MCP servers through Leanwall")
         con.print(f"  Direct connection: {n_direct} tools, ~{core.full_schema_tokens:,} schema tokens in every turn")
         con.print(
-            f"  Through LeanMCP:   {len(meta.tools)} meta-tools, ~{meta_tokens:,} tokens "
+            f"  Through Leanwall:   {len(meta.tools)} meta-tools, ~{meta_tokens:,} tokens "
             f"([green]-{100 * (1 - meta_tokens / core.full_schema_tokens):.0f}%[/green])"
         )
 
@@ -123,7 +123,7 @@ async def run_demo(dense: bool = False) -> None:
         r1 = _text(await client.call_tool("execute_tool", drop))
         con.print(f"  → [yellow]{r1['status']}[/yellow] request_id={r1['request_id']}  (writes executed: {writes()})")
 
-        step("A human approves it out-of-band (dashboard / `leanmcp approve`)")
+        step("A human approves it out-of-band (dashboard / `leanwall approve`)")
         core.gate.approve(r1["request_id"])
         r2 = _text(await client.call_tool("execute_tool", drop))
         con.print(f"  agent retries → [green]{r2['status']}[/green]  (writes executed: {writes()})")
@@ -145,7 +145,7 @@ async def run_demo(dense: bool = False) -> None:
         con.print(f"  → [red]{r4['status']}[/red]: {r4['reason']}")
 
     step("Rug pull: github server silently changes a tool description after install")
-    rug = demo_config(root, env, {"github": {"LEANMCP_MOCK_RUGPULL": "1"}})
+    rug = demo_config(root, env, {"github": {"LEANWALL_MOCK_RUGPULL": "1"}})
     rug.settings.dense = "off"
     async with running_core(rug, embedder=None) as core2:
         for key, reasons in core2.scan.quarantined.items():
@@ -160,6 +160,6 @@ async def run_demo(dense: bool = False) -> None:
             f"redactions: {s['redactions']}\n"
             f"gate decisions: {s['gate_decisions']}\n"
             f"demo finished in {time.perf_counter() - t_start:.1f}s",
-            title="LeanMCP demo summary",
+            title="Leanwall demo summary",
         )
     )

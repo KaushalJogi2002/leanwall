@@ -2,7 +2,7 @@
 
 Every tool that reaches the index has passed two deterministic checks:
 
-1. Its canonical schema hash matches the one pinned in leanmcp.lock (a silently changed
+1. Its canonical schema hash matches the one pinned in leanwall.lock (a silently changed
    description or parameter list is a "rug pull").
 2. Its description and parameter descriptions contain no prompt-injection patterns,
    credential paths, exfiltration instructions or hidden unicode.
@@ -120,7 +120,7 @@ class Lockfile:
     def save(self) -> None:
         data = {
             "lockfile_version": 1,
-            "generated_by": f"leanmcp {__version__}",
+            "generated_by": f"leanwall {__version__}",
             "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "tools": dict(sorted(self.tools.items())),
         }
@@ -148,7 +148,7 @@ def scan(tools: Iterable[ToolSpec], lock: Lockfile | None, allow: Iterable[str] 
         if lock is not None:
             pinned = lock.tools.get(tool.key)
             if pinned is None:
-                reasons.append("unpinned: tool is not in leanmcp.lock (run `leanmcp lock` to review and pin)")
+                reasons.append("unpinned: tool is not in leanwall.lock (run `leanwall lock` to review and pin)")
             elif pinned != schema_hash(tool):
                 reasons.append("schema_mismatch: tool schema changed since it was pinned (possible rug pull)")
         if reasons:

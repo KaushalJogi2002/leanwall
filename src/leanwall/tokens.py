@@ -1,7 +1,7 @@
 """Token counting.
 
 Uses tiktoken's cl100k_base as an approximation: Claude's tokenizer is not public, so all
-LeanMCP token numbers are estimates and are labelled as such in reports.
+Leanwall token numbers are estimates and are labelled as such in reports.
 """
 
 from __future__ import annotations

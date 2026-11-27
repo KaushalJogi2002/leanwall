@@ -1,21 +1,21 @@
-# Contributing to LeanMCP
+# Contributing to Leanwall
 
-Thanks for helping. LeanMCP sits between an AI agent and real systems, so correctness and security come first.
+Thanks for helping. Leanwall sits between an AI agent and real systems, so correctness and security come first.
 
 ## Setup
 
 ```bash
-git clone https://github.com/<you>/leanmcp && cd leanmcp
+git clone https://github.com/<you>/leanwall && cd leanwall
 uv sync --extra dense
 uv run pytest -q
-uv run leanmcp demo
+uv run leanwall demo
 ```
 
 ## Before opening a PR
 
 - `uv run ruff check src tests && uv run ruff format --check src tests` passes.
 - `uv run pytest -q` passes. New behaviour comes with a test.
-- If you touched discovery, redaction, the scanner or the policy gate, run `uv run leanmcp benchmark` and include the
+- If you touched discovery, redaction, the scanner or the policy gate, run `uv run leanwall benchmark` and include the
   summary table in the PR. CI fails if any adversarial case gets through or any write is duplicated.
 
 ## Security rules for changes
@@ -30,16 +30,16 @@ uv run leanmcp demo
 
 | Path | Purpose |
 |---|---|
-| `src/leanmcp/core.py` | The three meta-tools, independent of transport |
-| `src/leanmcp/proxy.py` | MCP server wiring and lifespan |
-| `src/leanmcp/upstream.py` | Concurrent connections to downstream servers |
-| `src/leanmcp/scanner.py` | Lockfile and tool-poisoning scanner |
-| `src/leanmcp/indexer.py` | BM25 + dense retrieval with RRF |
-| `src/leanmcp/policy_gate.py`, `state.py` | Policies, HMAC approvals, idempotency (SQLite) |
-| `src/leanmcp/response_guard.py` | Redaction and output slicing |
-| `src/leanmcp/dashboard.py` | Local approval UI |
-| `src/leanmcp/wrap.py` | Client config migration |
-| `src/leanmcp/mock_servers/` | 49 mock tools used by the demo, tests and benchmark |
+| `src/leanwall/core.py` | The three meta-tools, independent of transport |
+| `src/leanwall/proxy.py` | MCP server wiring and lifespan |
+| `src/leanwall/upstream.py` | Concurrent connections to downstream servers |
+| `src/leanwall/scanner.py` | Lockfile and tool-poisoning scanner |
+| `src/leanwall/indexer.py` | BM25 + dense retrieval with RRF |
+| `src/leanwall/policy_gate.py`, `state.py` | Policies, HMAC approvals, idempotency (SQLite) |
+| `src/leanwall/response_guard.py` | Redaction and output slicing |
+| `src/leanwall/dashboard.py` | Local approval UI |
+| `src/leanwall/wrap.py` | Client config migration |
+| `src/leanwall/mock_servers/` | 49 mock tools used by the demo, tests and benchmark |
 
 ## Reporting a vulnerability
 

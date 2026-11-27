@@ -1,5 +1,5 @@
-# Optional: a shared Redis for the discovery cache. LeanMCP works without it (in-memory LRU).
-# Then set `settings.cache_url: redis://localhost:6379` in leanmcp.yaml and `pip install "leanmcp[redis]"`.
+# Optional: a shared Redis for the discovery cache. Leanwall works without it (in-memory LRU).
+# Then set `settings.cache_url: redis://localhost:6379` in leanwall.yaml and `pip install "leanwall[redis]"`.
 services:
   redis:
     image: redis:7-alpine

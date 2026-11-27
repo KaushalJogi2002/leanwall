@@ -1,4 +1,4 @@
-"""Discovery cache: Redis when LEANMCP cache_url is set, otherwise an in-memory LRU."""
+"""Discovery cache: Redis when LEANWALL cache_url is set, otherwise an in-memory LRU."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ log = logging.getLogger(__name__)
 
 
 class Cache:
-    def __init__(self, url: str | None = None, max_items: int = 512, ttl_s: int = 3600, prefix: str = "leanmcp:"):
+    def __init__(self, url: str | None = None, max_items: int = 512, ttl_s: int = 3600, prefix: str = "leanwall:"):
         self._lru: OrderedDict[str, Any] = OrderedDict()
         self.max_items, self.ttl_s, self.prefix = max_items, ttl_s, prefix
         self._redis = None

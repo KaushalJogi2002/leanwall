@@ -1,7 +1,7 @@
 import pytest
 
-from leanmcp.mock_servers._common import FAKE_STRIPE_KEY
-from leanmcp.response_guard import HandleStore, Redactor, ResponseGuard, resolve_path
+from leanwall.mock_servers._common import FAKE_STRIPE_KEY
+from leanwall.response_guard import HandleStore, Redactor, ResponseGuard, resolve_path
 
 R = Redactor()
 
@@ -48,7 +48,7 @@ def test_secret_named_fields_are_redacted_whole():
         "2026-11-26T10:22:33Z",
         "1732650000123",  # epoch ms
         "SELECT * FROM orders WHERE customer_id = $1",
-        "src/leanmcp/response_guard.py",
+        "src/leanwall/response_guard.py",
         "checkout-api-7.prod.internal",
         "GET /api/v2/cart 200",
     ],
